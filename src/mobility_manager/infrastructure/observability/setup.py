@@ -165,8 +165,8 @@ def init_observability(app: FastAPI, engine: Engine) -> tuple[TracerProvider, Me
     # headers" options are enabled anywhere here — see design.md risk on
     # auto-instrumentation capturing sensitive data.
     FastAPIInstrumentor.instrument_app(app, server_request_hook=_redact_vehicle_location_token)
-    HTTPXClientInstrumentor().instrument()
-    SQLAlchemyInstrumentor().instrument(engine=engine)
+    HTTPXClientInstrumentor().instrument()  # type: ignore[no-untyped-call, unused-ignore]
+    SQLAlchemyInstrumentor().instrument(engine=engine)  # type: ignore[no-untyped-call, unused-ignore]
 
     logger.info("OpenTelemetry observability initialized (trace sampler ratio=%s)", _sampler_ratio())
 

@@ -16,12 +16,6 @@ overrides:
   # ReDoS fix (GHSA advisory), pulled in transitively via
   # swagger-ui-react -> swagger-client -> @swagger-api/apidom-reference -> minimatch.
   brace-expansion: ^5.0.9
-  # @vitest/coverage-v8 pulls in glob@10.5.0 -> minimatch@9.0.9, which expects
-  # brace-expansion's v2 CJS export shape. The global v5 override above (needed
-  # for the swagger-ui-react ReDoS fix) breaks that chain at runtime with
-  # "brace_expansion_1.default is not a function". Scope minimatch@9 in this
-  # one chain back to the brace-expansion major it was built against.
-  'minimatch@9>brace-expansion': ^2.1.4
   # Fix quadratic !!omap resolution (GHSA-5p4m-2wfm-xmqj), pulled in via
   # swagger-ui-react and the Istanbul tooling.
   'js-yaml@^3.0.0': ^3.15.2
@@ -38,3 +32,9 @@ overrides:
   # Multiple high/medium severity advisories (GHSA-j8rh-479h-cp32 and others),
   # pulled in transitively via swagger-ui-react -> swagger-client -> axios.
   axios: ^1.20.0
+  # Glob ignore-pattern advisories (Dependabot #81, #94): the 13.x line is
+  # vulnerable up to 14.0.5 and only patched in 14.0.6. Pulled in by nyc.
+  'glob@>=13.0.5 <14.0.6': ^14.0.6
+  # minimatch advisories (Dependabot #85, #88): only patched in 11.x (11.0.8).
+  # Pulled in by eslint.
+  'minimatch@<11.0.8': ^11.0.8

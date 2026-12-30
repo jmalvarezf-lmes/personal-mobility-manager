@@ -218,6 +218,37 @@ def test_get_records_uses_configured_urls_instead_of_defaults() -> None:
     assert requested_urls == [custom_shp_url, custom_callejero_url]
 
 
+def test_get_records_loads_local_shp_path_instead_of_downloading(tmp_path) -> None:
+    """
+    When shp_path is set, the SER band zip is read from disk and the SHP URL
+    is never requested; only the callejero CSV goes over HTTP.
+    """
+    zip_path = tmp_path / "SHP_ZIP.zip"
+    zip_path.write_bytes(_build_shp_zip())
+
+    provider = MadridSerStreetsProvider(
+        shp_url="https://geoportal.madrid.es/fsdescargas/fake.zip",
+        callejero_url="https://datos.madrid.es/fake.csv",
+        shp_path=str(zip_path),
+    )
+
+    csv_response = MagicMock()
+    csv_response.is_success = True
+    csv_response.content = _CALLEJERO_CSV.encode("latin-1")
+
+    with patch("httpx.Client") as mock_client_cls:
+        mock_client = mock_client_cls.return_value.__enter__.return_value
+        mock_client.get.return_value = csv_response
+
+        records = provider.get_records()
+
+        requested_urls = [call.args[0] for call in mock_client.get.call_args_list]
+
+    assert requested_urls == ["https://datos.madrid.es/fake.csv"]
+    assert len(records) == 1
+    assert records[0].zone_number == "163"
+
+
 # ---------------------------------------------------------------------------
 # get_zone_areas()
 # ---------------------------------------------------------------------------

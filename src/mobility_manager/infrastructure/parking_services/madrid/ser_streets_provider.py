@@ -20,6 +20,7 @@ than twice.
 """
 
 import logging
+from pathlib import Path
 
 from mobility_manager.domain.ports.city_parking_data_provider import (
     CityParkingDataProvider,
@@ -42,6 +43,7 @@ from mobility_manager.infrastructure.parking_services.madrid.data_fetcher import
 )
 from mobility_manager.infrastructure.parking_services.madrid.ser_band_shapefile import (
     download_and_parse_ser_bands,
+    parse_ser_band_zip,
 )
 from mobility_manager.infrastructure.parking_services.madrid.spatial_join import (
     JoinedBand,
@@ -71,8 +73,10 @@ class MadridSerStreetsProvider(CityParkingDataProvider):
         shp_url: str = DEFAULT_SER_ZONE_SHP_URL,
         callejero_url: str = DEFAULT_MADRID_CALLEJERO_URL,
         barrios_shp_url: str = DEFAULT_MADRID_BARRIOS_SHP_URL,
+        shp_path: str | None = None,
     ) -> None:
         self._shp_url = shp_url
+        self._shp_path = shp_path
         self._callejero_url = callejero_url
         self._barrios_shp_url = barrios_shp_url
         # Reuses the existing hostname-allowlist pattern (datos.madrid.es) via
@@ -85,7 +89,11 @@ class MadridSerStreetsProvider(CityParkingDataProvider):
 
     def _fetch_and_join(self) -> tuple[int, int, list[JoinedBand]]:
         """Fetch+parse the SER band shapefile and callejero CSV, then join them."""
-        bands = download_and_parse_ser_bands(self._shp_url)
+        if self._shp_path:
+            logger.info("Loading SER band shapefile zip from local path %s instead of downloading", self._shp_path)
+            bands = parse_ser_band_zip(Path(self._shp_path).read_bytes())
+        else:
+            bands = download_and_parse_ser_bands(self._shp_url)
         callejero_csv = self._callejero_fetcher.fetch()
         callejero_points = parse_callejero_csv(callejero_csv)
         joined = join_bands_to_callejero(bands, callejero_points)

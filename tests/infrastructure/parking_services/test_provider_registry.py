@@ -136,3 +136,14 @@ def test_per_source_url_overrides_remain_unaffected(monkeypatch: pytest.MonkeyPa
     assert len(providers) == 1
     provider = providers[0]
     assert isinstance(provider, MadridSerStreetsProvider)
+
+
+def test_ser_zone_shp_path_env_var_is_passed_to_provider(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SER_ZONE_SHP_PATH", "/data/SHP_ZIP.zip")
+    engine = _make_engine_with_city_codes(["madrid"])
+
+    providers = build_providers(engine)
+
+    assert len(providers) == 1
+    assert isinstance(providers[0], MadridSerStreetsProvider)
+    assert providers[0]._shp_path == "/data/SHP_ZIP.zip"

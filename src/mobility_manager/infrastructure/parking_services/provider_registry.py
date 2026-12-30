@@ -59,11 +59,13 @@ def build_providers(engine: Engine) -> list[CityParkingDataProvider]:
             shp_url = os.environ.get("SER_ZONE_SHP_URL", DEFAULT_SER_ZONE_SHP_URL)
             callejero_url = os.environ.get("MADRID_CALLEJERO_URL", DEFAULT_MADRID_CALLEJERO_URL)
             barrios_shp_url = os.environ.get("MADRID_BARRIOS_SHP_URL", DEFAULT_MADRID_BARRIOS_SHP_URL)
+            shp_path = os.environ.get("SER_ZONE_SHP_PATH") or None
             providers.append(
                 MadridSerStreetsProvider(
                     shp_url=shp_url,
                     callejero_url=callejero_url,
                     barrios_shp_url=barrios_shp_url,
+                    shp_path=shp_path,
                 )
             )
         else:

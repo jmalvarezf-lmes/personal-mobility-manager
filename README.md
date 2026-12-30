@@ -242,6 +242,7 @@ either fails fast at startup or the feature stays inactive, as noted.
 | Variable | Default | Purpose |
 |---|---|---|
 | `SER_ZONE_SHP_URL` | Madrid open-data SER zone shapefile | Source for SER curb-band polylines. |
+| `SER_ZONE_SHP_PATH` | — (unset) | Path to a local copy of the SER zone shapefile zip. When set, ingestion loads this file and skips the `SER_ZONE_SHP_URL` download. Used by the E2E CI job. |
 | `MADRID_CALLEJERO_URL` | Madrid open-data callejero CSV | Resolves zone number, street name, and district. |
 | `MADRID_BARRIOS_SHP_URL` | Madrid open-data barrios shapefile | Resolves each zone's presentation-only neighbourhood frontier polygon. |
 | `INGESTION_INTERVAL_HOURS` | `24` | How often the SER zone ingestion job re-fetches and re-parses the above sources. |

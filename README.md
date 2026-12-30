@@ -245,6 +245,7 @@ either fails fast at startup or the feature stays inactive, as noted.
 | `SER_ZONE_SHP_PATH` | — (unset) | Path to a local copy of the SER zone shapefile zip. When set, ingestion loads this file and skips the `SER_ZONE_SHP_URL` download. Used by the E2E CI job. |
 | `MADRID_CALLEJERO_URL` | Madrid open-data callejero CSV | Resolves zone number, street name, and district. |
 | `MADRID_BARRIOS_SHP_URL` | Madrid open-data barrios shapefile | Resolves each zone's presentation-only neighbourhood frontier polygon. |
+| `MADRID_BARRIOS_SHP_PATH` | — (unset) | Path to a local copy of the barrios shapefile zip. When set, ingestion loads this file and skips the `MADRID_BARRIOS_SHP_URL` download. Used by the E2E CI job. |
 | `INGESTION_INTERVAL_HOURS` | `24` | How often the SER zone ingestion job re-fetches and re-parses the above sources. |
 | `SER_ZONE_CONTAINMENT_TOLERANCE_CM` | `50` | Buffer added to a zone polygon's boundary to absorb GPS positioning error when checking containment. |
 | `SER_TICKET_CREATION_ZONE_CHANGE_FLOOR_METERS` | `10` | Minimum movement since the last recorded location before a zone-transition check runs at all — filters out GPS jitter, distinct from the notification threshold below. |

@@ -30,7 +30,9 @@ from mobility_manager.domain.value_objects.ser_zone_boundary_record import (
 )
 from mobility_manager.domain.value_objects.zone_area import ZoneArea
 from mobility_manager.infrastructure.parking_services.madrid.barrios_shapefile import (
+    BarrioRecord,
     download_and_parse_barrios,
+    parse_barrios_zip,
 )
 from mobility_manager.infrastructure.parking_services.madrid.buffer_dissolve import (
     buffer_and_dissolve,
@@ -74,11 +76,13 @@ class MadridSerStreetsProvider(CityParkingDataProvider):
         callejero_url: str = DEFAULT_MADRID_CALLEJERO_URL,
         barrios_shp_url: str = DEFAULT_MADRID_BARRIOS_SHP_URL,
         shp_path: str | None = None,
+        barrios_shp_path: str | None = None,
     ) -> None:
         self._shp_url = shp_url
         self._shp_path = shp_path
         self._callejero_url = callejero_url
         self._barrios_shp_url = barrios_shp_url
+        self._barrios_shp_path = barrios_shp_path
         # Reuses the existing hostname-allowlist pattern (datos.madrid.es) via
         # MadridCallejeroCsvFetcher's constructor validation.
         self._callejero_fetcher = MadridCallejeroCsvFetcher(url=callejero_url)
@@ -98,6 +102,13 @@ class MadridSerStreetsProvider(CityParkingDataProvider):
         callejero_points = parse_callejero_csv(callejero_csv)
         joined = join_bands_to_callejero(bands, callejero_points)
         return len(bands), len(callejero_points), joined
+
+    def _load_barrio_records(self) -> list[BarrioRecord]:
+        """Load the Barrios shapefile from the local path if set, otherwise download it."""
+        if self._barrios_shp_path:
+            logger.info("Loading Barrios shapefile zip from local path %s instead of downloading", self._barrios_shp_path)
+            return parse_barrios_zip(Path(self._barrios_shp_path).read_bytes())
+        return download_and_parse_barrios(self._barrios_shp_url)
 
     def get_records(self) -> list[SerZoneBoundaryRecord]:
         """
@@ -129,7 +140,7 @@ class MadridSerStreetsProvider(CityParkingDataProvider):
         """
         band_count, callejero_point_count, joined = self._fetch_and_join()
 
-        barrio_records = download_and_parse_barrios(self._barrios_shp_url)
+        barrio_records = self._load_barrio_records()
         zone_areas = resolve_zone_areas(joined, barrio_records, self.city_code)
 
         logger.info(
@@ -157,7 +168,7 @@ class MadridSerStreetsProvider(CityParkingDataProvider):
         band_count, callejero_point_count, joined = self._fetch_and_join()
         records = buffer_and_dissolve(joined)
 
-        barrio_records = download_and_parse_barrios(self._barrios_shp_url)
+        barrio_records = self._load_barrio_records()
         zone_areas = resolve_zone_areas(joined, barrio_records, self.city_code)
 
         logger.info(

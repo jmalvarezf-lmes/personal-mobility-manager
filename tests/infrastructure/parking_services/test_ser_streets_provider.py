@@ -315,6 +315,46 @@ def test_get_zone_areas_returns_one_zone_area_per_resolvable_zone_number() -> No
     assert zone_area.geometry.is_valid
 
 
+def test_get_zone_areas_loads_local_barrios_path_instead_of_downloading(tmp_path) -> None:
+    """
+    When barrios_shp_path is set, the Barrios zip is read from disk and the
+    Barrios URL is never requested; only the SER and callejero sources go
+    over HTTP.
+    """
+    barrios_path = tmp_path / "BARRIOS.zip"
+    barrios_path.write_bytes(_build_barrios_zip())
+
+    provider = MadridSerStreetsProvider(
+        shp_url="https://geoportal.madrid.es/fsdescargas/fake_ser.zip",
+        callejero_url="https://datos.madrid.es/fake.csv",
+        barrios_shp_url="https://geoportal.madrid.es/fsdescargas/fake_barrios.zip",
+        barrios_shp_path=str(barrios_path),
+    )
+
+    shp_response = MagicMock()
+    shp_response.is_success = True
+    shp_response.content = _build_shp_zip()
+
+    csv_response = MagicMock()
+    csv_response.is_success = True
+    csv_response.content = _CALLEJERO_CSV.encode("latin-1")
+
+    with patch("httpx.Client") as mock_client_cls:
+        mock_client = mock_client_cls.return_value.__enter__.return_value
+        mock_client.get.side_effect = [shp_response, csv_response]
+
+        zone_areas = provider.get_zone_areas()
+
+        requested_urls = [call.args[0] for call in mock_client.get.call_args_list]
+
+    assert requested_urls == [
+        "https://geoportal.madrid.es/fsdescargas/fake_ser.zip",
+        "https://datos.madrid.es/fake.csv",
+    ]
+    assert len(zone_areas) == 1
+    assert zone_areas[0].zone_number == "163"
+
+
 def test_get_zone_areas_raises_when_barrios_source_fails() -> None:
     """
     HTTP failure on the Barrios source must raise, not be swallowed — the

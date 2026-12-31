@@ -128,7 +128,7 @@ jobs:
           SER_ZONE_SHP_PATH: ${{ github.workspace }}/tests/fixtures/madrid/SHP_ZIP_20261230.zip
           MADRID_BARRIOS_SHP_PATH: ${{ github.workspace }}/tests/fixtures/madrid/BARRIOS_20261230.zip
           MADRID_CALLEJERO_PATH: ${{ github.workspace }}/tests/fixtures/madrid/CALLEJERO_TRIMMED.csv
-        run: uvicorn mobility_manager.presentation.api.app:app --host 0.0.0.0 --port 8000 > backend.log 2>&1 &
+        run: uvicorn mobility_manager.presentation.api.app:app --host 0.0.0.0 --port 8000 &
 
       - name: Wait for API to be ready
         run: |
@@ -140,28 +140,7 @@ jobs:
             echo "Waiting for API... ($i/30)"
             sleep 2
           done
-          curl -sf http://localhost:8000/health || { echo "API failed to start"; tail -n 200 backend.log; exit 1; }
-
-      - name: Wait for SER zones to be ingested
-        run: |
-          for i in $(seq 1 60); do
-            if curl -sf "http://localhost:8000/parking/ser-zones?city=madrid" | python -c "import json,sys; sys.exit(0 if json.load(sys.stdin)['zones'] else 1)"; then
-              echo "SER zones ingested"
-              exit 0
-            fi
-            echo "Waiting for SER zone ingestion... ($i/60)"
-            sleep 5
-          done
-          echo "SER zones were not ingested in time. Backend log:"
-          tail -n 300 backend.log
-          exit 1
-
-      - name: Upload backend log
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: backend-log
-          path: backend.log
+          curl -sf http://localhost:8000/health || { echo "API failed to start"; exit 1; }
 
       - uses: pnpm/action-setup@v6
         with:

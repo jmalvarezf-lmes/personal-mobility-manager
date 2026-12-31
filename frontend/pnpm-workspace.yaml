@@ -36,6 +36,16 @@ overrides:
   # 9.2.0 up to 15.0.14 is vulnerable, and no 14.x release is patched. Pulled in
   # by nyc and rimraf (dev tooling only).
   'glob@<15.0.14': ^15.0.14
+  # zod memory exhaustion on oversized constrained collections (pnpm audit).
+  # Pulled in by eslint-plugin-react-hooks -> zod-validation-error.
+  zod: ^4.6.6
+  # parse5 denial of service on incorrect low-surrogate pairing (pnpm audit).
+  # Pulled in by jsdom (test environment) -> vitest.
+  parse5: ^8.1.1
+  # node-semver ReDoS (pnpm audit): 6.x patched in 6.3.2, 7.x in 7.8.6.
+  # Pulled in by nyc, @babel/core and typescript-eslint.
+  'semver@>=6.0.0 <6.3.2': ^6.3.2
+  'semver@>=7.0.0 <7.8.6': ^7.8.6
   # minimatch advisories (Dependabot #85, #88): only patched in 11.x (11.0.8).
   # Pulled in by eslint.
   'minimatch@<11.0.8': ^11.0.8

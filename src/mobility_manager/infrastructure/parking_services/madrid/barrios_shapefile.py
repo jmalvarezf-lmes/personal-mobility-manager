@@ -144,6 +144,10 @@ def parse_barrios(shp_bytes: io.BytesIO, dbf_bytes: io.BytesIO) -> list[BarrioRe
 
 def download_and_parse_barrios(url: str) -> list[BarrioRecord]:
     """Fetch, unzip, and parse the Barrios shapefile end to end."""
-    zip_bytes = fetch_barrios_zip(url)
+    return parse_barrios_zip(fetch_barrios_zip(url))
+
+
+def parse_barrios_zip(zip_bytes: bytes) -> list[BarrioRecord]:
+    """Unzip and parse an already-loaded Barrios shapefile zip archive."""
     shp_bytes, dbf_bytes = _extract_shapefile_components(zip_bytes)
     return parse_barrios(shp_bytes, dbf_bytes)

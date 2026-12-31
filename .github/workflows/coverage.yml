@@ -124,6 +124,10 @@ jobs:
         run: alembic upgrade head
 
       - name: Start backend API
+        env:
+          SER_ZONE_SHP_PATH: ${{ github.workspace }}/tests/fixtures/madrid/SHP_ZIP_20261230.zip
+          MADRID_BARRIOS_SHP_PATH: ${{ github.workspace }}/tests/fixtures/madrid/BARRIOS_20261230.zip
+          MADRID_CALLEJERO_PATH: ${{ github.workspace }}/tests/fixtures/madrid/CALLEJERO_TRIMMED.csv
         run: uvicorn mobility_manager.presentation.api.app:app --host 0.0.0.0 --port 8000 &
 
       - name: Wait for API to be ready

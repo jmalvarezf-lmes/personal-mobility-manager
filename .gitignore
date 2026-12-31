@@ -15,6 +15,7 @@ htmlcov/
 .atl/
 .claude/
 *.csv
+!tests/fixtures/**/*.csv
 .DS_Store
 
 # Frontend

@@ -126,6 +126,10 @@ def _parse_spot_count(raw: object) -> int:
 
 def download_and_parse_ser_bands(url: str) -> list[SerBand]:
     """Fetch, unzip, and parse the SER band shapefile end to end."""
-    zip_bytes = fetch_ser_band_zip(url)
+    return parse_ser_band_zip(fetch_ser_band_zip(url))
+
+
+def parse_ser_band_zip(zip_bytes: bytes) -> list[SerBand]:
+    """Unzip and parse an already-loaded SER band shapefile zip archive."""
     shp_bytes, dbf_bytes = _extract_shapefile_components(zip_bytes)
     return parse_ser_bands(shp_bytes, dbf_bytes)

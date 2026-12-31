@@ -158,3 +158,14 @@ def test_madrid_barrios_shp_path_env_var_is_passed_to_provider(monkeypatch: pyte
     assert len(providers) == 1
     assert isinstance(providers[0], MadridSerStreetsProvider)
     assert providers[0]._barrios_shp_path == "/data/BARRIOS.zip"
+
+
+def test_madrid_callejero_path_env_var_is_passed_to_provider(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MADRID_CALLEJERO_PATH", "/data/CALLEJERO.csv")
+    engine = _make_engine_with_city_codes(["madrid"])
+
+    providers = build_providers(engine)
+
+    assert len(providers) == 1
+    assert isinstance(providers[0], MadridSerStreetsProvider)
+    assert providers[0]._callejero_path == "/data/CALLEJERO.csv"

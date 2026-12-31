@@ -77,12 +77,14 @@ class MadridSerStreetsProvider(CityParkingDataProvider):
         barrios_shp_url: str = DEFAULT_MADRID_BARRIOS_SHP_URL,
         shp_path: str | None = None,
         barrios_shp_path: str | None = None,
+        callejero_path: str | None = None,
     ) -> None:
         self._shp_url = shp_url
         self._shp_path = shp_path
         self._callejero_url = callejero_url
         self._barrios_shp_url = barrios_shp_url
         self._barrios_shp_path = barrios_shp_path
+        self._callejero_path = callejero_path
         # Reuses the existing hostname-allowlist pattern (datos.madrid.es) via
         # MadridCallejeroCsvFetcher's constructor validation.
         self._callejero_fetcher = MadridCallejeroCsvFetcher(url=callejero_url)
@@ -98,7 +100,11 @@ class MadridSerStreetsProvider(CityParkingDataProvider):
             bands = parse_ser_band_zip(Path(self._shp_path).read_bytes())
         else:
             bands = download_and_parse_ser_bands(self._shp_url)
-        callejero_csv = self._callejero_fetcher.fetch()
+        if self._callejero_path:
+            logger.info("Loading Callejero CSV from local path %s instead of downloading", self._callejero_path)
+            callejero_csv = Path(self._callejero_path).read_bytes().decode("latin-1")
+        else:
+            callejero_csv = self._callejero_fetcher.fetch()
         callejero_points = parse_callejero_csv(callejero_csv)
         joined = join_bands_to_callejero(bands, callejero_points)
         return len(bands), len(callejero_points), joined

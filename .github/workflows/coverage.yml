@@ -123,6 +123,14 @@ jobs:
       - name: Apply database migrations
         run: alembic upgrade head
 
+      - name: Probe Callejero CSV download
+        run: |
+          curl -sS --max-time 120 -o /tmp/callejero.csv \
+            -w 'http=%{http_code} bytes=%{size_download} time=%{time_total}s speed=%{speed_download}B/s\n' \
+            "https://datos.madrid.es/dataset/200075-0-callejero/resource/200075-1-callejero-csv/download/200075-1-callejero-csv.csv" \
+            || echo "probe failed with exit code $?"
+          ls -l /tmp/callejero.csv 2>/dev/null || true
+
       - name: Start backend API
         env:
           SER_ZONE_SHP_PATH: ${{ github.workspace }}/tests/fixtures/madrid/SHP_ZIP_20261230.zip

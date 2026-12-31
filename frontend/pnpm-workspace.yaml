@@ -18,8 +18,8 @@ overrides:
   brace-expansion: ^5.0.9
   # Fix quadratic !!omap resolution (GHSA-5p4m-2wfm-xmqj), pulled in via
   # swagger-ui-react and the Istanbul tooling.
-  'js-yaml@^3.0.0': ^3.15.2
-  'js-yaml@^4.0.0': ^4.3.2
+  'js-yaml@^3.0.0': ^3.15.3
+  'js-yaml@^4.0.0': ^4.3.3
   # Ensure browserslist is at least 4.28.7 for vulnerability fixes.
   browserslist: ^4.28.7
   # Fix detached-subtree XSS during IN_PLACE sanitization (GHSA-55q2-fjhq-7xh7).
@@ -32,9 +32,20 @@ overrides:
   # Multiple high/medium severity advisories (GHSA-j8rh-479h-cp32 and others),
   # pulled in transitively via swagger-ui-react -> swagger-client -> axios.
   axios: ^1.20.0
-  # Glob ignore-pattern advisories (Dependabot #81, #94): the 13.x line is
-  # vulnerable up to 14.0.5 and only patched in 14.0.6. Pulled in by nyc.
-  'glob@>=13.0.5 <14.0.6': ^14.0.6
+  # Glob ignore-pattern advisories (Dependabot #106, #111): every release from
+  # 9.2.0 up to 15.0.14 is vulnerable, and no 14.x release is patched. Pulled in
+  # by nyc and rimraf (dev tooling only).
+  'glob@<15.0.14': ^15.0.14
+  # zod memory exhaustion on oversized constrained collections (pnpm audit).
+  # Pulled in by eslint-plugin-react-hooks -> zod-validation-error.
+  zod: ^4.6.6
+  # parse5 denial of service on incorrect low-surrogate pairing (pnpm audit).
+  # Pulled in by jsdom (test environment) -> vitest.
+  parse5: ^8.1.1
+  # node-semver ReDoS (pnpm audit): 6.x patched in 6.3.2, 7.x in 7.8.6.
+  # Pulled in by nyc, @babel/core and typescript-eslint.
+  'semver@>=6.0.0 <6.3.2': ^6.3.2
+  'semver@>=7.0.0 <7.8.6': ^7.8.6
   # minimatch advisories (Dependabot #85, #88): only patched in 11.x (11.0.8).
   # Pulled in by eslint.
   'minimatch@<11.0.8': ^11.0.8
